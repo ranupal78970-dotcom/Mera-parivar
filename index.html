@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>परिवार वृक्ष (Family Tree)</title>
+<style>
+:root {
+--primary: #1b5e20;
+--primary-light: #2e7d32;
+--accent: #f57c00;
+--bg: #f1f8e9;
+--card-bg: #ffffff;
+--line-color: #7cb342;
+--text: #1f2937;
+--muted: #6b7280;
+}
+
+• {
+box-sizing: border-box;
+font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+margin: 0;
+background: var(--bg);
+color: var(--text);
+display: flex;
+flex-direction: column;
+min-height: 100vh;
+}
+
+/* Header */
+header {
+background: var(--primary);
+color: #fff;
+padding: 12px 16px;
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: 10px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+position: sticky;
+top: 0;
+z-index: 100;
+}
+
+header h1 {
+margin: 0;
+font-size: 1.25rem;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.toolbar {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+}
+
+.btn {
+background: rgba(255,255,255,0.15);
+color: #fff;
+border: 1px solid rgba(255,255,255,0.3);
+padding: 6px 12px;
+border-radius: 6px;
+cursor: pointer;
+font-size: 0.85rem;
+font-weight: 500;
+transition: 0.2s;
+}
+
+.btn:hover { background: rgba(255,255,255,0.28); }
+.btn-accent { background: var(--accent); border-color: var(--accent); }
+.btn-accent:hover { background: #e65100; }
+.btn-danger { background: #c62828; border-color: #c62828; color: #fff; }
+
+/* Tree Container */
+.tree-wrapper {
+flex: 1;
+overflow: auto;
+padding: 32px 20px;
+text-align: center;
+}
+
+.tree {
+display: inline-block;
+min-width: 100%;
+}
+
+.tree ul {
+padding-top: 24px;
+position: relative;
+display: flex;
+justify-content: center;
+margin: 0;
+padding-left: 0;
+}
+
+.tree li {
+list-style-type: none;
+text-align: center;
+position: relative;
+padding: 24px 10px 0 10px;
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+
+/* Connecting lines */
+.tree li::before, .tree li::after {
+content: '';
+position: absolute;
+top: 0;
+right: 50%;
+border-top: 2px solid var(--line-color);
+width: 50%;
+height: 24px;
+}
+
+.tree li::after {
+right: auto;
+left: 50%;
+border-left: 2px solid var(--line-color);
+}
+
+.tree li:only-child::after, .tree li:only-child::before {
+display: none;
+}
+
+.tree li:only-child {
+padding-top: 0;
+}
+
+.tree li:first-child::before, .tree li:last-child::after {
+border: 0 none;
+}
+
+.tree li:last-child::before {
+border-right: 2px solid var(--line-color);
+border-radius: 0 8px 0 0;
+}
+
+.tree li:first-child::after {
+border-radius: 8px 0 0 0;
+}
+
+.tree ul ul::before {
+content: '';
+position: absolute;
+top: 0;
+left: 50%;
+border-left: 2px solid var(--line-color);
+width: 0;
+height: 24px;
+margin-left: -1px;
+}
+
+/* Member Card */
+.node-card {
+background: var(--card-bg);
+border: 2px solid #c5e1a5;
+border-radius: 12px;
+padding: 12px;
+width: 175px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+cursor: pointer;
+transition: transform 0.2s, border-color 0.2s;
+position: relative;
+}
+
+.node-card:hover {
+transform: translateY(-3px);
+border-color: var(--primary-light);
+box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.node-card.deceased {
+border-color: #9ca3af;
+background: #f9fafb;
+}
+
+.avatar {
+width: 68px;
+height: 68px;
+border-radius: 50%;
+object-fit: cover;
+border: 3px solid var(--primary-light);
+background: #e8f5e9;
+margin: 0 auto 8px auto;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.8rem;
+color: var(--primary);
+overflow: hidden;
+}
+
+.node-card.deceased .avatar {
+border-color: #6b7280;
+filter: grayscale(40%);
+}
+
+.name {
+font-weight: 700;
+font-size: 0.98rem;
+margin: 0 0 2px 0;
+color: var(--primary);
+}
+
+.relation-tag {
+font-size: 0.75rem;
+color: #fff;
+background: var(--primary-light);
+padding: 2px 8px;
+border-radius: 99px;
+display: inline-block;
+margin-bottom: 6px;
+}
+
+.spouse {
+font-size: 0.78rem;
+color: var(--accent);
+font-weight: 600;
+margin-bottom: 4px;
+}
+
+.dates {
+font-size: 0.74rem;
+color: var(--muted);
+line-height: 1.4;
+border-top: 1px solid #eef2f6;
+padding-top: 5px;
+margin-top: 4px;
+}
+
+.card-actions {
+margin-top: 8px;
+display: flex;
+justify-content: center;
+gap: 6px;
+}
+
+.mini-btn {
+font-size: 0.72rem;
+padding: 3px 7px;
+border-radius: 5px;
+border: 1px solid #d1d5db;
+background: #f8fafc;
+cursor: pointer;
+color: var(--text);
+}
+.mini-btn:hover { background: #e2e8f0; }
+
+/* Modal */
+.modal-backdrop {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.55);
+z-index: 200;
+align-items: center;
+justify-content: center;
+padding: 16px;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal {
+background: #fff;
+border-radius: 14px;
+width: 100%;
+max-width: 440px;
+max-height: 92vh;
+overflow-y: auto;
+padding: 20px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.modal h2 {
+margin: 0 0 14px 0;
+font-size: 1.2rem;
+color: var(--primary);
+}
+
+.form-group {
+margin-bottom: 12px;
+text-align: left;
+}
+
+.form-group label {
+display: block;
+font-size: 0.85rem;
+font-weight: 600;
+margin-bottom: 4px;
+}
+
+.form-group input, .form-group select {
+width: 100%;
+padding: 8px 10px;
+border: 1px solid #cbd5e1;
+border-radius: 8px;
+font-size: 0.92rem;
+}
+
+.form-row {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+}
+
+.photo-preview {
+width: 72px;
+height: 72px;
+border-radius: 50%;
+object-fit: cover;
+border: 2px solid var(--primary-light);
+display: none;
+margin-top: 8px;
+}
+
+.modal-footer {
+display: flex;
+justify-content: flex-end;
+gap: 8px;
+margin-top: 16px;
+}
+
+.btn-secondary {
+background: #e5e7eb;
+color: #1f2937;
+border: none;
+}
+.btn-primary {
+background: var(--primary);
+color: #fff;
+border: none;
+}
+
+.tip {
+font-size: 0.82rem;
+color: #374151;
+background: #e8f5e9;
+padding: 8px 12px;
+text-align: center;
+border-bottom: 1px solid #c5e1a5;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌳 परिवार वृक्ष</h1>
+<div class="toolbar">
+<button class="btn btn-accent" onclick="openAddModal(null)">+ नया मुख्य सदस्य</button>
+<button class="btn" onclick="exportData()">⬇ बैकअप (JSON)</button>
+<button class="btn" onclick="document.getElementById('importFile').click()">⬆ रीस्टोर करें</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<button class="btn btn-danger" onclick="resetTree()">रीसेट</button>
+</div>
+</header>
+
+<div class="tip">
+किसी भी सदस्य के कार्ड पर <strong>"+ संतान जोड़ें"</strong> दबाकर अगली पीढ़ी जोड़ें या <strong>"बदलें"</strong> से फ़ोटो, DOB व DOD अपडेट करें।
+</div>
+
+<div class="tree-wrapper">
+<div class="tree" id="treeRoot"></div>
+</div>
+
+<!-- Modal Form -->
+<div class="modal-backdrop" id="memberModal">
+<div class="modal">
+<h2 id="modalTitle">सदस्य की जानकारी</h2>
+<form id="memberForm" onsubmit="saveMember(event)">
+<input type="hidden" id="memberId">
+<input type="hidden" id="parentId">
+
+<div class="form-group">
+<label>पूरा नाम *</label>
+<input type="text" id="name" required placeholder="जैसे: रामेश्वर पाल">
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>रिश्ता / पहचान</label>
+<input type="text" id="role" placeholder="जैसे: दादा जी, पिता, पुत्र">
+</div>
+<div class="form-group">
+<label>पत्नी / पति का नाम</label>
+<input type="text" id="spouse" placeholder="वैकल्पिक">
+</div>
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>जन्मतिथि (DOB)</label>
+<input type="date" id="dob">
+</div>
+<div class="form-group">
+<label>मृत्यु तिथि (DOD - अगर लागू हो)</label>
+<input type="date" id="dod">
+</div>
+</div>
+
+<div class="form-group">
+<label>फ़ोटो चुनें (गैलरी से)</label>
+<input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(event)">
+<img id="photoPreview" class="photo-preview" alt="Preview">
+</div>
+
+<div class="modal-footer">
+<button type="button" class="btn btn-danger" id="deleteBtn" style="margin-right:auto; display:none;" onclick="deleteCurrentMember()">हटाएँ</button>
+<button type="button" class="btn btn-secondary" onclick="closeModal()">रद्द करें</button>
+<button type="submit" class="btn btn-primary">सेव करें</button>
+</div>
+</form>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'parivar_vriksha_data_v1';
+
+const defaultData = {
+id: 'm1',
+name: 'दादा जी (उदाहरण)',
+role: 'मुखिया',
+spouse: 'दादी जी',
+dob: '1945-05-12',
+dod: '2018-11-03',
+photo: '',
+children: [
+{
+id: 'm2',
+name: 'पिता जी',
+role: 'पुत्र',
+spouse: 'माता जी',
+dob: '1970-08-15',
+dod: '',
+photo: '',
+children: [
+{
+id: 'm3',
+name: 'मैं (पुत्र)',
+role: 'पौत्र',
+spouse: '',
+dob: '1994-03-10',
+dod: '',
+photo: '',
+children: []
+}
+]
+}
+]
+};
+
+let treeData = loadData();
+let currentPhotoBase64 = '';
+
+function loadData() {
+try {
+const saved = localStorage.getItem(STORAGE_KEY);
+return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
+} catch (e) {
+return JSON.parse(JSON.stringify(defaultData));
+}
+}
+
+function saveData() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+renderTree();
+}
+
+function formatDate(dateStr) {
+if (!dateStr) return '';
+const [y, m, d] = dateStr.split('-');
+return ${d}-${m}-${y}`;
+}
+
+function createNodeHTML(node) {
+const isDeceased = Boolean(node.dod);
+const avatarHTML = node.photo
+? <img src="${node.photo}" class="avatar" alt="${node.name}">
+: <div class="avatar"&gt;👤&lt;/div>;
+
+const dobText = node.dob ? 🎂 जन्म:${formatDate(node.dob)}: '🎂 जन्म: अज्ञात'; const dodText = node.dod ?<br>🕊️ मृत्यु: {node.spouse}</div>: ''; const roleHTML = node.role ?<span class="relation-tag">${node.role}&lt;/span> : '';
+
+let childrenHTML = '';
+if (node.children && node.children.length > 0) {
+childrenHTML = <ul&gt;${node.children.map(child => createNodeHTML(child)).join('')}</ul>`;
+}
+
+return &lt;li&gt; &lt;div class="node-card ${isDeceased ? 'deceased' : ''}">
+${avatarHTML} &lt;div class="name"&gt;${node.name}</div>
+${roleHTML} ${spouseHTML}
+<div class="dates">${dobText}${dodText}</div>
+<div class="card-actions">
+<button class="mini-btn" onclick="openAddModal('${node.id}')"&gt;+ संतान&lt;/button&gt; &lt;button class="mini-btn" onclick="openEditModal('${node.id}')">बदलें</button>
+</div>
+</div>
+${childrenHTML} &lt;/li&gt;;
+}
+
+function renderTree() {
+const container = document.getElementById('treeRoot');
+if (!treeData) {
+container.innerHTML = '<p>कोई सदस्य नहीं है। "+ नया मुख्य सदस्य" पर क्लिक करें।</p>';
+return;
+}
+container.innerHTML = <ul&gt;${createNodeHTML(treeData)}&lt;/ul>;
+}
+
+// Helper to find node by ID
+function findNode(node, id) {
+if (!node) return null;
+if (node.id === id) return node;
+for (const child of node.children || []) {
+const found = findNode(child, id);
+if (found) return found;
+}
+return null;
+}
+
+function deleteNodeById(node, id) {
+if (!node || !node.children) return false;
+const idx = node.children.findIndex(c => c.id === id);
+if (idx !== -1) {
+node.children.splice(idx, 1);
+return true;
+}
+return node.children.some(c => deleteNodeById(c, id));
+}
+
+// Photo resize & compress to keep LocalStorage light
+function handlePhoto(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+const img = new Image();
+img.onload = function() {
+const canvas = document.createElement('canvas');
+const maxSize = 200;
+let width = img.width;
+let height = img.height;
+if (width > height && width > maxSize) {
+height *= maxSize / width;
+width = maxSize;
+} else if (height > maxSize) {
+width *= maxSize / height;
+height = maxSize;
+}
+canvas.width = width;
+canvas.height = height;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, width, height);
+currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+const preview = document.getElementById('photoPreview');
+preview.src = currentPhotoBase64;
+preview.style.display = 'block';
+};
+img.src = e.target.result;
+};
+reader.readAsDataURL(file);
+}
+
+function openAddModal(parentId) {
+document.getElementById('modalTitle').textContent = parentId ? 'नई संतान जोड़ें' : 'नया मुख्य सदस्य';
+document.getElementById('memberForm').reset();
+document.getElementById('memberId').value = '';
+document.getElementById('parentId').value = parentId || '';
+document.getElementById('deleteBtn').style.display = 'none';
+currentPhotoBase64 = '';
+const preview = document.getElementById('photoPreview');
+preview.style.display = 'none';
+preview.src = '';
+document.getElementById('memberModal').classList.add('open');
+}
+
+function openEditModal(id) {
+const node = findNode(treeData, id);
+if (!node) return;
+document.getElementById('modalTitle').textContent = 'सदस्य की जानकारी बदलें';
+document.getElementById('memberId').value = node.id;
+document.getElementById('parentId').value = '';
+document.getElementById('name').value = node.name || '';
+document.getElementById('role').value = node.role || '';
+document.getElementById('spouse').value = node.spouse || '';
+document.getElementById('dob').value = node.dob || '';
+document.getElementById('dod').value = node.dod || '';
+document.getElementById('photoInput').value = '';
+currentPhotoBase64 = node.photo || '';
+const preview = document.getElementById('photoPreview');
+if (currentPhotoBase64) {
+preview.src = currentPhotoBase64;
+preview.style.display = 'block';
+} else {
+preview.style.display = 'none';
+}
+document.getElementById('deleteBtn').style.display = (node.id === treeData.id) ? 'none' : 'inline-block';
+document.getElementById('memberModal').classList.add('open');
+}
+
+function closeModal() {
+document.getElementById('memberModal').classList.remove('open');
+}
+
+function saveMember(e) {
+e.preventDefault();
+const id = document.getElementById('memberId').value;
+const parentId = document.getElementById('parentId').value;
+const name = document.getElementById('name').value.trim();
+const role = document.getElementById('role').value.trim();
+const spouse = document.getElementById('spouse').value.trim();
+const dob = document.getElementById('dob').value;
+const dod = document.getElementById('dod').value;
+
+if (id) {
+const node = findNode(treeData, id);
+if (node) {
+node.name = name;
+node.role = role;
+node.spouse = spouse;
+node.dob = dob;
+node.dod = dod;
+node.photo = currentPhotoBase64;
+}
+} else {
+const newMember = {
+id: 'm_' + Date.now(),
+name, role, spouse, dob, dod,
+photo: currentPhotoBase64,
+children: []
+};
+if (parentId) {
+const parent = findNode(treeData, parentId);
+if (parent) {
+parent.children = parent.children || [];
+parent.children.push(newMember);
+}
+} else {
+treeData = newMember;
+}
+}
+saveData();
+closeModal();
+}
+
+function deleteCurrentMember() {
+const id = document.getElementById('memberId').value;
+if (!id || id === treeData.id) return;
+if (confirm('क्या आप वाकई इस सदस्य और उनकी सभी संतानों को हटाना चाहते हैं?')) {
+deleteNodeById(treeData, id);
+saveData();
+closeModal();
+}
+}
+
+function exportData() {
+const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'parivar-vriksha.json';
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+try {
+treeData = JSON.parse(e.target.result);
+saveData();
+alert('परिवार वृक्ष सफलतापूर्वक लोड हो गया!');
+} catch (err) {
+alert('गलत फ़ाइल है। कृपया सही JSON बैकअप फ़ाइल चुनें।');
+}
+};
+reader.readAsText(file);
+}
+
+function resetTree() {
+if (confirm('क्या आप पूरा डेटा हटाकर शुरुआत से शुरू करना चाहते हैं?')) {
+treeData = JSON.parse(JSON.stringify(defaultData));
+saveData();
+}
+}
+
+// Initial render
+renderTree();
+</script>
+</body>
+</html>
